@@ -1,0 +1,26 @@
+apiVersion: governance.toolkit/v1
+kind: Policy
+metadata:
+  name: finra-trading-agent-guardrails
+  version: 0.1.0
+spec:
+  defaultEffect: deny
+  extensions:
+    meshguard.app/v1:
+      retention: P7Y
+      immutableArchive: true
+  rules:
+    - effect: deny
+      actions:
+        - trade:execute_unapproved
+        - archive:delete
+    - effect: require_approval
+      actions:
+        - trade:execute
+        - trade:cancel
+        - communication:external
+    - effect: allow
+      actions:
+        - read:market_data
+        - read:portfolio
+

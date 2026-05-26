@@ -1,0 +1,26 @@
+apiVersion: governance.toolkit/v1
+kind: Policy
+metadata:
+  name: hipaa-phi-guardrails
+  version: 0.1.0
+spec:
+  defaultEffect: deny
+  extensions:
+    meshguard.app/v1:
+      dataClasses:
+        - PHI
+      auditRetention: P7Y
+  rules:
+    - effect: deny
+      actions:
+        - export:phi
+        - send:phi_external
+    - effect: require_approval
+      actions:
+        - read:phi
+        - write:clinical_note
+    - effect: allow
+      actions:
+        - read:appointment
+        - write:care_task
+

@@ -1,0 +1,30 @@
+apiVersion: governance.toolkit/v1
+kind: Policy
+metadata:
+  name: fedramp-moderate-agent-baseline
+  version: 0.1.0
+spec:
+  defaultEffect: deny
+  extensions:
+    meshguard.app/v1:
+      requiresFips: true
+      auditControls:
+        - AU-2
+        - AU-3
+        - AU-6
+        - AU-9
+        - AU-12
+  rules:
+    - effect: deny
+      actions:
+        - admin:*
+        - network:direct_egress
+    - effect: require_approval
+      actions:
+        - policy:change
+        - identity:issue
+        - data:export
+    - effect: allow
+      actions:
+        - read:approved_system
+

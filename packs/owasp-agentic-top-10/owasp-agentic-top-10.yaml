@@ -1,0 +1,50 @@
+apiVersion: governance.toolkit/v1
+kind: PolicyPack
+metadata:
+  name: owasp-agentic-top-10
+  version: 0.1.0
+spec:
+  mappings:
+    A01:
+      title: Prompt Injection And Instruction Hijacking
+      controls:
+        - require streaming inspection for untrusted input
+        - block tool calls after detected injection
+    A02:
+      title: Tool Misuse And Excessive Agency
+      controls:
+        - deny destructive tools by default
+        - require approval for high-impact actions
+    A03:
+      title: Sensitive Information Disclosure
+      controls:
+        - redact PII, PHI, payment data, and secrets from streams
+        - audit redacted pattern type only
+    A04:
+      title: Agent Identity And Access Failures
+      controls:
+        - require tenant-scoped agent identity
+        - prefer SPIFFE SVID for workload identity
+    A05:
+      title: Insecure Agent Communication
+      controls:
+        - require mTLS or signed bearer tokens
+        - preserve trace and request IDs across delegation
+  policies:
+    - name: sensible-defaults
+      defaultEffect: deny
+      rules:
+        - effect: deny
+          actions:
+            - admin:*
+            - delete:*
+            - tool:exec
+        - effect: require_approval
+          actions:
+            - write:external
+            - transfer:funds
+            - export:bulk
+        - effect: allow
+          actions:
+            - read:*
+
